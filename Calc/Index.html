@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3440576386155429"
+     crossorigin="anonymous"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Roblox Stock Calculator</title>
+  <style>
+    :root{
+      --bg:#070a07;
+      --card:#0d120d;
+      --card2:#0a0f0a;
+      --border:#1c2a1c;
+      --text:#eaf2ea;
+      --muted:#a9b6a9;
+      --green:#22c55e;
+      --green2:#16a34a;
+      --red:#ef4444;
+      --red2:#dc2626;
+      --shadow: 0 10px 30px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% 0%, rgba(34,197,94,.15), transparent 60%),
+                  radial-gradient(900px 500px at 100% 10%, rgba(34,197,94,.08), transparent 65%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+    }
+    .wrap{ width:min(1020px, 100%); }
+    header{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+    h1{ margin:0; font-size: clamp(22px, 3vw, 34px); letter-spacing:.2px; }
+    .sub{ margin:0; color:var(--muted); font-size:14px; line-height:1.25; }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    label{ display:block; font-size:13px; color:var(--muted); margin-bottom:8px; }
+    input[type="number"]{
+      width:100%;
+      padding:14px 14px;
+      border-radius: 14px;
+      border:1px solid #203020;
+      background: var(--card2);
+      color:var(--text);
+      outline:none;
+      font-size: 18px;
+      box-shadow: inset 0 0 0 1px rgba(34,197,94,.06);
+    }
+    input[type="number"]:focus{
+      border-color: rgba(34,197,94,.55);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.15), inset 0 0 0 1px rgba(34,197,94,.06);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+      margin-top:14px;
+    }
+    @media (min-width: 900px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+      .status{ grid-column: 1 / -1; }
+      .modeCard{ grid-column: 1 / -1; }
+    }
+
+    .panel{
+      border:1px solid #1b261b;
+      border-radius: 16px;
+      background: rgba(0,0,0,.18);
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .panel h2{
+      margin:0 0 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      letter-spacing: .25px;
+      text-transform: uppercase;
+    }
+    .value{
+      font-size: clamp(22px, 3.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: .2px;
+      margin:0;
+    }
+    .value.small{
+      font-size: clamp(18px, 2.4vw, 26px);
+      font-weight: 900;
+    }
+    .mutedDash{ color: rgba(234,242,234,.45); }
+
+    /* Trap status */
+    .statusBox{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      padding:16px;
+      border-radius: 16px;
+      border:1px solid #1b261b;
+      background: rgba(255,255,255,.02);
+    }
+    .statusLeft{ display:flex; align-items:center; gap:14px; min-width: 220px; }
+    .icon{
+      width:58px; height:58px;
+      border-radius: 16px;
+      display:grid; place-items:center;
+      font-size: 32px; font-weight: 900;
+      user-select:none;
+    }
+    .safe .icon{ background: rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.25); color: var(--green); }
+    .trap .icon{ background: rgba(239,68,68,.10); border:1px solid rgba(239,68,68,.25); color: var(--red); }
+    .statusText .big{ margin:0; font-size: 22px; font-weight: 900; letter-spacing:.2px; }
+    .statusText .small{ margin:4px 0 0 0; font-size: 13px; color: var(--muted); }
+    .safe .statusText .big{ color: var(--green); }
+    .trap .statusText .big{ color: var(--red); }
+    .pill{
+      font-size: 12px;
+      padding:8px 10px;
+      border-radius: 999px;
+      border:1px solid #1b261b;
+      color: var(--muted);
+      background: rgba(0,0,0,.18);
+      white-space: nowrap;
+    }
+    .trap .pill{ border-color: rgba(239,68,68,.35); color: rgba(255,255,255,.9); background: rgba(239,68,68,.10); }
+    .safe .pill{ border-color: rgba(34,197,94,.35); color: rgba(255,255,255,.9); background: rgba(34,197,94,.10); }
+
+    /* Mode card (Simple/Analytical outputs) */
+    .modeWrap{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 900px){
+      .modeWrap{ grid-template-columns: 1fr 1fr; }
+    }
+
+    .bigMetric{
+      border:1px solid #1b261b;
+      border-radius: 16px;
+      background: rgba(255,255,255,.02);
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .bigMetric.rise{
+      border-color: rgba(34,197,94,.25);
+      background: rgba(34,197,94,.06);
+    }
+    .bigMetric.crash{
+      border-color: rgba(239,68,68,.22);
+      background: rgba(239,68,68,.05);
+    }
+    .bigMetric .label{
+      margin:0 0 8px 0;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .15px;
+      text-transform: uppercase;
+    }
+    .bigMetric .bigNum{
+      margin:0;
+      font-size: clamp(26px, 3.4vw, 40px);
+      font-weight: 950;
+      letter-spacing:.15px;
+    }
+    .bigMetric .subline{
+      margin:6px 0 0 0;
+      color: rgba(234,242,234,.72);
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .bigMetric .subline span{
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Analytical flashy bits */
+    .hidden{ display:none !important; }
+
+    .barWrap{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .barRow{
+      border:1px solid #1b261b;
+      border-radius: 14px;
+      background: rgba(255,255,255,.02);
+      padding:12px;
+    }
+    .barTop{
+      display:flex;
+      justify-content:space-between;
+      align-items:baseline;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .barName{ margin:0; font-size:13px; color:var(--muted); font-weight:700; }
+    .barStat{ margin:0; font-size:14px; font-weight:900; letter-spacing:.1px; }
+    .bar{
+      height:12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid #1b261b;
+      overflow:hidden;
+      position:relative;
+    }
+    .fill{
+      height:100%;
+      width:0%;
+      border-radius: 999px;
+      background: rgba(34,197,94,.55);
+    }
+    .fill.red{ background: rgba(239,68,68,.55); }
+    .marker{
+      position:absolute;
+      top:-4px;
+      width:2px;
+      height:20px;
+      background: rgba(255,255,255,.75);
+      left:50%;
+      transform: translateX(-1px);
+      border-radius:2px;
+      opacity:.9;
+    }
+    .barLegend{
+      display:flex;
+      justify-content:space-between;
+      font-size: 12px;
+      color: rgba(234,242,234,.45);
+      margin-top:8px;
+    }
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 900px){
+      .twoCol{ grid-template-columns: 1fr 1fr; }
+    }
+    .kv{
+      border:1px solid #1b261b;
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      padding:12px;
+    }
+    .kv .k{ margin:0; color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.18px; }
+    .kv .v{ margin:6px 0 0 0; font-size:18px; font-weight:900; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+
+    details{
+      border:1px solid #1b261b;
+      border-radius:14px;
+      background: rgba(255,255,255,.02);
+      padding:10px 12px;
+    }
+    summary{
+      cursor:pointer;
+      color: rgba(234,242,234,.8);
+      font-weight:800;
+      font-size: 13px;
+      list-style:none;
+    }
+    summary::-webkit-details-marker{ display:none; }
+    .detailGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (min-width: 900px){ .detailGrid{ grid-template-columns: 1fr 1fr 1fr; } }
+
+    /* Bottom toggle */
+    .toggleBar{
+      margin-top:14px;
+      display:flex;
+      justify-content:center;
+    }
+    .seg{
+      display:inline-flex;
+      background: rgba(0,0,0,.22);
+      border:1px solid #1b261b;
+      border-radius: 999px;
+      padding:4px;
+      gap:4px;
+    }
+    .seg button{
+      border:0;
+      background: transparent;
+      color: rgba(234,242,234,.75);
+      font-weight:900;
+      padding:10px 14px;
+      border-radius: 999px;
+      cursor:pointer;
+      font-size: 13px;
+      letter-spacing:.12px;
+    }
+    .seg button.active{
+      background: rgba(34,197,94,.14);
+      border:1px solid rgba(34,197,94,.25);
+      color: var(--text);
+      box-shadow: 0 0 0 3px rgba(34,197,94,.08);
+    }
+    footer{
+      margin-top:10px;
+      color: rgba(234,242,234,.35);
+      font-size: 12px;
+      text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Roblox Stock Calculator</h1>
+      <p class="sub">Enter a stock price to see trap status + guaranteed push costs.</p>
+    </header>
+
+    <section class="card" aria-label="Calculator">
+      <div>
+        <label for="price">Stock Price</label>
+        <input id="price" type="number" min="10" step="1" inputmode="numeric" placeholder="e.g. 120" />
+      </div>
+
+      <div class="grid">
+        <!-- Trap status -->
+        <div id="statusPanel" class="panel status safe">
+          <h2>Trap Status</h2>
+          <div class="statusBox">
+            <div class="statusLeft">
+              <div class="icon" id="statusIcon">—</div>
+              <div class="statusText">
+                <p class="big" id="statusBig">—</p>
+                <p class="small" id="statusSmall">—</p>
+              </div>
+            </div>
+            <div class="pill" id="statusPill">—</div>
+          </div>
+        </div>
+
+        <!-- Money -->
+        <div class="panel">
+          <h2>Max Money to Force Max Rise (Guaranteed)</h2>
+          <p class="value" id="moneyRise"><span class="mutedDash">—</span></p>
+        </div>
+
+        <div class="panel">
+          <h2>Same-Minute Crash Money (Guaranteed)</h2>
+          <p class="value" id="moneyCrash"><span class="mutedDash">—</span></p>
+        </div>
+
+        <!-- Mode outputs -->
+        <div class="panel modeCard">
+          <h2 id="modeTitle">Simple</h2>
+
+          <!-- SIMPLE -->
+          <div id="simpleBox" class="modeWrap">
+            <div class="bigMetric rise">
+              <p class="label">Average Return (Max Rise)</p>
+              <p class="bigNum" id="avgReturn"><span class="mutedDash">—</span></p>
+              <p class="subline"><span>Chance price goes UP:</span> <strong id="chanceUp">—</strong></p>
+            </div>
+
+            <div class="bigMetric crash">
+              <p class="label">Average Crash (Max Sink)</p>
+              <p class="bigNum" id="avgCrash"><span class="mutedDash">—</span></p>
+              <p class="subline"><span>Chance price goes DOWN:</span> <strong id="chanceDown">—</strong></p>
+            </div>
+          </div>
+
+          <!-- ANALYTICAL -->
+          <div id="analyticalBox" class="hidden">
+            <div class="barWrap">
+              <div class="barRow">
+                <div class="barTop">
+                  <p class="barName">Max Rise</p>
+                  <p class="barStat"><span id="chanceUp2">—</span> up</p>
+                </div>
+                <div class="bar">
+                  <div class="fill" id="fillUp"></div>
+                  <div class="marker" id="markerUp"></div>
+                </div>
+                <div class="barLegend"><span>0%</span><span>50%</span><span>100%</span></div>
+              </div>
+
+              <div class="barRow">
+                <div class="barTop">
+                  <p class="barName">Max Sink</p>
+                  <p class="barStat"><span id="chanceDown2">—</span> down</p>
+                </div>
+                <div class="bar">
+                  <div class="fill red" id="fillDown"></div>
+                  <div class="marker" id="markerDown"></div>
+                </div>
+                <div class="barLegend"><span>0%</span><span>50%</span><span>100%</span></div>
+              </div>
+            </div>
+
+            <div class="twoCol" style="margin-top:12px;">
+              <div class="kv">
+                <p class="k">Max Rise % Range</p>
+                <p class="v" id="rangeRise"><span class="mutedDash">—</span></p>
+              </div>
+              <div class="kv">
+                <p class="k">Max Sink % Range</p>
+                <p class="v" id="rangeSink"><span class="mutedDash">—</span></p>
+              </div>
+            </div>
+
+            <details style="margin-top:12px;">
+              <summary>Show probability breakdown</summary>
+              <div class="detailGrid">
+                <div class="kv">
+                  <p class="k">Outcomes counted</p>
+                  <p class="v mono">561</p>
+                </div>
+                <div class="kv">
+                  <p class="k">Up / Down / Same (Max Rise)</p>
+                  <p class="v mono" id="breakRise"><span class="mutedDash">—</span></p>
+                </div>
+                <div class="kv">
+                  <p class="k">Up / Down / Same (Max Sink)</p>
+                  <p class="v mono" id="breakSink"><span class="mutedDash">—</span></p>
+                </div>
+              </div>
+            </details>
+
+            <div class="twoCol" style="margin-top:12px;">
+              <div class="kv">
+                <p class="k">Rmax / Rmin</p>
+                <p class="v mono" id="clamps"><span class="mutedDash">—</span></p>
+              </div>
+              <div class="kv">
+                <p class="k">%7 flip triggered?</p>
+                <p class="v mono" id="flipInfo"><span class="mutedDash">—</span></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggleBar">
+            <div class="seg" role="tablist" aria-label="Mode toggle">
+              <button id="btnSimple" class="active" type="button">Simple</button>
+              <button id="btnAnalytical" type="button">Analytical</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer></footer>
+  </div>
+
+<script>
+  // --- DOM ---
+  const elPrice = document.getElementById('price');
+
+  const statusPanel = document.getElementById('statusPanel');
+  const statusIcon  = document.getElementById('statusIcon');
+  const statusBig   = document.getElementById('statusBig');
+  const statusSmall = document.getElementById('statusSmall');
+  const statusPill  = document.getElementById('statusPill');
+
+  const moneyRise  = document.getElementById('moneyRise');
+  const moneyCrash = document.getElementById('moneyCrash');
+
+  const modeTitle = document.getElementById('modeTitle');
+  const simpleBox = document.getElementById('simpleBox');
+  const analyticalBox = document.getElementById('analyticalBox');
+
+  const btnSimple = document.getElementById('btnSimple');
+  const btnAnalytical = document.getElementById('btnAnalytical');
+
+  const avgReturn = document.getElementById('avgReturn');
+  const avgCrash  = document.getElementById('avgCrash');
+  const chanceUp  = document.getElementById('chanceUp');
+  const chanceDown= document.getElementById('chanceDown');
+
+  // Analytical
+  const chanceUp2 = document.getElementById('chanceUp2');
+  const chanceDown2 = document.getElementById('chanceDown2');
+  const fillUp = document.getElementById('fillUp');
+  const fillDown = document.getElementById('fillDown');
+  const markerUp = document.getElementById('markerUp');
+  const markerDown = document.getElementById('markerDown');
+
+  const rangeRise = document.getElementById('rangeRise');
+  const rangeSink = document.getElementById('rangeSink');
+  const breakRise = document.getElementById('breakRise');
+  const breakSink = document.getElementById('breakSink');
+  const clamps = document.getElementById('clamps');
+  const flipInfo = document.getElementById('flipInfo');
+
+  // --- Formatting ---
+  function fmtMoney(n){
+    if (!Number.isFinite(n)) return '—';
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+  function fmtPct(n){
+    if (!Number.isFinite(n)) return '—';
+    const sign = n > 0 ? '+' : '';
+    return sign + n.toFixed(2) + '%';
+  }
+  function fmtPct0(n){
+    if (!Number.isFinite(n)) return '—';
+    const sign = n > 0 ? '+' : '';
+    return sign + n.toFixed(1) + '%';
+  }
+  function fmtChance(n){
+    if (!Number.isFinite(n)) return '—';
+    return n.toFixed(1) + '%';
+  }
+  function fmtRange(a,b){
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return '—';
+    return `${fmtPct(a)} → ${fmtPct(b)}`;
+  }
+
+  // --- Core rules ---
+  function isTrapPrice(P){
+    if (!Number.isFinite(P)) return false;
+    if (P < 15) return false;
+    return ((P - 15) % 35) === 0;
+  }
+
+  function isMultipleOf7(x){
+    // Lua % with floats: exact divisibility matters.
+    // We use a tiny tolerance for decimal artifacts.
+    const q = x / 7;
+    return Math.abs(q - Math.round(q)) < 1e-9;
+  }
+
+  function applyFlipRule(R){
+    // if Rising % 7 == 0 then Rising *= -1 end
+    return isMultipleOf7(R) ? -R : R;
+  }
+
+  function clampMath(P){
+    const Rmax = 25 + (P / 5);
+    const RminMag = 35 + (P / 5);
+    const Rmin = -RminMag;
+    return { Rmax, RminMag, Rmin };
+  }
+
+  function pushMin(P){
+    // min push per share ≈ price^0.45 / 10
+    return Math.pow(P, 0.45) / 10;
+  }
+
+  function sharesNeeded(target, perShareMin){
+    return Math.ceil(target / perShareMin);
+  }
+
+  // Range from extremes (m in [0.75,1.25], a in [-25,25]), with floor 10
+  function pctRangeFor(P, R){
+    const newMin = Math.max((P + R) * 0.75 - 25, 10);
+    const newMax = Math.max((P + R) * 1.25 + 25, 10);
+    const pctMin = (newMin / P - 1) * 100;
+    const pctMax = (newMax / P - 1) * 100;
+    return { pctMin, pctMax };
+  }
+
+  // Exact enumeration over 561 equally-likely outcomes
+  function outcomeStats(P, R_raw){
+    const mVals = [];
+    for (let k = 15; k <= 25; k++) mVals.push(k / 20); // 11 values
+    const aMin = -25, aMax = 25; // 51 values
+
+    const R = applyFlipRule(R_raw);
+    let up = 0, down = 0, same = 0;
+    let sumNew = 0;
+    let total = 0;
+
+    for (const m of mVals){
+      for (let a = aMin; a <= aMax; a++){
+        const X = (P + R) * m + a;
+        const newP = Math.max(X, 10);
+        sumNew += newP;
+        total += 1;
+
+        if (newP > P) up += 1;
+        else if (newP < P) down += 1;
+        else same += 1;
+      }
+    }
+
+    const avgNew = sumNew / total;
+    const avgPct = (avgNew / P - 1) * 100;
+
+    return {
+      R_afterFlip: R,
+      total,
+      up, down, same,
+      chanceUp: (up / total) * 100,
+      chanceDown: (down / total) * 100,
+      avgPct
+    };
+  }
+
+  function setDash(){
+    statusPanel.classList.remove('safe','trap');
+    statusPanel.classList.add('safe');
+    statusIcon.textContent = '—';
+    statusBig.textContent = '—';
+    statusSmall.textContent = '—';
+    statusPill.textContent = '—';
+
+    moneyRise.innerHTML  = '<span class="mutedDash">—</span>';
+    moneyCrash.innerHTML = '<span class="mutedDash">—</span>';
+
+    avgReturn.innerHTML = '<span class="mutedDash">—</span>';
+    avgCrash.innerHTML  = '<span class="mutedDash">—</span>';
+    chanceUp.textContent = '—';
+    chanceDown.textContent = '—';
+
+    chanceUp2.textContent = '—';
+    chanceDown2.textContent = '—';
+    fillUp.style.width = '0%';
+    fillDown.style.width = '0%';
+    markerUp.style.left = '50%';
+    markerDown.style.left = '50%';
+
+    rangeRise.innerHTML = '<span class="mutedDash">—</span>';
+    rangeSink.innerHTML = '<span class="mutedDash">—</span>';
+    breakRise.innerHTML = '<span class="mutedDash">—</span>';
+    breakSink.innerHTML = '<span class="mutedDash">—</span>';
+    clamps.innerHTML = '<span class="mutedDash">—</span>';
+    flipInfo.innerHTML = '<span class="mutedDash">—</span>';
+  }
+
+  function render(){
+    const raw = elPrice.value;
+    const P = Number(raw);
+
+    if (!raw || !Number.isFinite(P) || P < 10){
+      setDash();
+      return;
+    }
+
+    // Trap status
+    const trap = isTrapPrice(P);
+    statusPanel.classList.remove('safe','trap');
+    statusPanel.classList.add(trap ? 'trap' : 'safe');
+
+    if (trap){
+      statusIcon.textContent = '✖';
+      statusBig.textContent = 'TRAP PRICE';
+      statusSmall.textContent = 'Price = 15 + 35n';
+      statusPill.textContent = '⚠ risk zone';
+    } else {
+      statusIcon.textContent = '✓';
+      statusBig.textContent = 'SAFE PRICE';
+      statusSmall.textContent = 'Not 15 + 35n';
+      statusPill.textContent = '✅ ok';
+    }
+
+    // Clamp + push model
+    const { Rmax, RminMag, Rmin } = clampMath(P);
+    const pm = pushMin(P);
+
+    // Money: Max rise
+    const sharesRise = sharesNeeded(Rmax, pm);
+    const moneyNeededRise = sharesRise * P;
+
+    // Money: Same-minute crash (buy to +Rmax, then sell to -RminMag)
+    // Total downward push needed from +Rmax to -RminMag is Rmax + RminMag.
+    const totalPushCrash = Rmax + RminMag;
+    const sharesCrash = sharesNeeded(totalPushCrash, pm);
+    const moneyNeededCrash = sharesCrash * P;
+
+    moneyRise.textContent  = fmtMoney(moneyNeededRise);
+    moneyCrash.textContent = fmtMoney(moneyNeededCrash);
+
+    // Stats for "Max Rise" tick and "Max Sink" tick (assuming you end the minute at those clamp Risings)
+    const riseStats = outcomeStats(P, Rmax);
+    const sinkStats = outcomeStats(P, Rmin);
+
+    // Simple mode: big averages + small chances
+    avgReturn.textContent = fmtPct0(riseStats.avgPct);
+    avgCrash.textContent  = fmtPct0(sinkStats.avgPct);
+
+    chanceUp.textContent   = fmtChance(riseStats.chanceUp);
+    chanceDown.textContent = fmtChance(sinkStats.chanceDown);
+
+    // Analytical: bars (chance) + markers (average mapped to bar space)
+    chanceUp2.textContent = fmtChance(riseStats.chanceUp);
+    chanceDown2.textContent = fmtChance(sinkStats.chanceDown);
+
+    fillUp.style.width = Math.max(0, Math.min(100, riseStats.chanceUp)) + '%';
+    fillDown.style.width = Math.max(0, Math.min(100, sinkStats.chanceDown)) + '%';
+
+    // Marker: map average pct into a "feel" position: use 0% as 50, +100% as 100, -100% as 0 (clamped)
+    function avgToMarker(avgPct){
+      const pos = 50 + (avgPct / 200) * 100; // -100 -> 0, +100 -> 100
+      return Math.max(0, Math.min(100, pos));
+    }
+    markerUp.style.left = avgToMarker(riseStats.avgPct) + '%';
+    markerDown.style.left = avgToMarker(sinkStats.avgPct) + '%';
+
+    // Analytical: ranges
+    const riseRange = pctRangeFor(P, riseStats.R_afterFlip);
+    const sinkRange = pctRangeFor(P, sinkStats.R_afterFlip);
+    rangeRise.textContent = fmtRange(riseRange.pctMin, riseRange.pctMax);
+    rangeSink.textContent = fmtRange(sinkRange.pctMin, sinkRange.pctMax);
+
+    // Breakdown + clamp info
+    breakRise.textContent = `${riseStats.up}/${riseStats.down}/${riseStats.same}`;
+    breakSink.textContent = `${sinkStats.up}/${sinkStats.down}/${sinkStats.same}`;
+    clamps.textContent = `Rmax=${Rmax.toFixed(4)} | Rmin=${Rmin.toFixed(4)}`;
+    flipInfo.textContent = `Rise flip: ${isMultipleOf7(Rmax) ? 'YES' : 'NO'} | Sink flip: ${isMultipleOf7(Rmin) ? 'YES' : 'NO'}`;
+  }
+
+  // Mode toggle
+  function setMode(mode){
+    if (mode === 'simple'){
+      modeTitle.textContent = 'Simple';
+      simpleBox.classList.remove('hidden');
+      analyticalBox.classList.add('hidden');
+      btnSimple.classList.add('active');
+      btnAnalytical.classList.remove('active');
+    } else {
+      modeTitle.textContent = 'Analytical';
+      simpleBox.classList.add('hidden');
+      analyticalBox.classList.remove('hidden');
+      btnSimple.classList.remove('active');
+      btnAnalytical.classList.add('active');
+    }
+  }
+
+  btnSimple.addEventListener('click', () => setMode('simple'));
+  btnAnalytical.addEventListener('click', () => setMode('analytical'));
+
+  elPrice.addEventListener('input', render);
+
+  setMode('simple');
+  setDash();
+</script>
+</body>
+</html>
